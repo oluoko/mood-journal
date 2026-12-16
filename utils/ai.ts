@@ -1,10 +1,38 @@
-import { OpenAI, OpenAIEmbeddings } from '@langchain/openai'
-import { StructuredOutputParser } from '@langchain/core/output_parsers'
-import z from 'zod'
+import {
+  ChatGoogleGenerativeAI,
+  GoogleGenerativeAIEmbeddings,
+} from '@langchain/google-genai'
+import { ChatOllama, OllamaEmbeddings } from '@langchain/ollama'
+import { Document } from '@langchain/core/documents'
+import {
+  StringOutputParser,
+  StructuredOutputParser,
+} from '@langchain/core/output_parsers'
 import { PromptTemplate } from '@langchain/core/prompts'
-import { Document } from 'langchain/document'
 import { MemoryVectorStore } from 'langchain/vectorstores/memory'
-import { loadQARefineChain } from 'langchain/chains'
+import z from 'zod'
+
+type Entry = { id: string; content: string; createdAt: Date }
+
+const useGemini = process.env.AI_PROVIDER === 'gemini'
+
+const createModel = ({ json = false } = {}) =>
+  useGemini
+    ? new ChatGoogleGenerativeAI({
+        model: 'gemini-3.5-flash-lite',
+        temperature: 0,
+        json,
+      })
+    : new ChatOllama({
+        model: 'llama3.2',
+        temperature: 0,
+        format: json ? 'json' : undefined,
+      })
+
+const createEmbeddings = () =>
+  useGemini
+    ? new GoogleGenerativeAIEmbeddings({ model: 'gemini-embedding-2' })
+    : new OllamaEmbeddings({ model: 'nomic-embed-text' })
 
 const parser = StructuredOutputParser.fromZodSchema(
   z.object({
@@ -14,71 +42,65 @@ const parser = StructuredOutputParser.fromZodSchema(
     summary: z.string().describe('quick summary of the entire entry.'),
     subject: z
       .string()
-      .describe('the subject of the journal entry in less that six words.'),
+      .describe('the subject of the journal entry in less than six words.'),
     negative: z
       .boolean()
       .describe(
-        'is the journal entry negative? (i.e. does it contain negative emotions?).'
+        'is the journal entry negative? (i.e. does it contain negative emotions?).',
       ),
     color: z
       .string()
       .describe(
-        'a hexidecimal color code that represents the mood of the entry. Example $0101fe for blue for representing happiness.'
+        'a hexadecimal color code that represents the mood of the entry. Example #0101fe for blue representing happiness.',
       ),
     sentimentScore: z
       .number()
       .describe(
-        'sentiment of the text and rated on a scale from -10 to 10, where -10 is extremely negative, 0 is neutral, and 10 is extremely positive.'
+        'sentiment of the text and rated on a scale from -10 to 10, where -10 is extremely negative, 0 is neutral, and 10 is extremely positive.',
       ),
-  })
+  }),
 )
 
-const getPrompt = async (content) => {
-  const format_instructions = parser.getFormatInstructions()
+const analysisPrompt = new PromptTemplate({
+  template:
+    'Analyze the following journal entry. Follow the instructions and format your response to match the format instructions, no matter what!\n{format_instructions}\n{entry}',
+  inputVariables: ['entry'],
+  partialVariables: { format_instructions: parser.getFormatInstructions() },
+})
 
-  const prompt = new PromptTemplate({
-    template:
-      'Analyze the following journal entry. Follow the instructions and format your response to matcch the format instructions, no matter what! \n {format_instructions}\n{entry} ',
-    inputVariables: ['entry'],
-    partialVariables: { format_instructions },
-  })
+const qaPrompt = PromptTemplate.fromTemplate(
+  'Answer the question using only the journal entries below. If they do not contain the answer, say so.\n\n{context}\n\nQuestion: {question}',
+)
 
-  const input = prompt.format({
-    entry: content,
-  })
-
-  return input
-}
-
-export const analyze = async (content) => {
-  const input = await getPrompt(content)
-  const model = new OpenAI({ temperature: 0, modelName: 'gpt-3.5-turbo' })
-  const result = await model.call(input)
+export const analyze = async (content: string) => {
+  const chain = analysisPrompt
+    .pipe(createModel({ json: true }))
+    .pipe(new StringOutputParser())
+  const result = await chain.invoke({ entry: content })
 
   try {
-    return parser.parse(result)
+    return await parser.parse(result)
   } catch (error) {
     console.log(error)
   }
 }
 
-export const qa = async (question, entries) => {
+export const qa = async (question: string, entries: Entry[]) => {
   const docs = entries.map(
     (entry) =>
       new Document({
         pageContent: entry.content,
         metadata: { id: entry.id, date: entry.createdAt },
-      })
+      }),
   )
-  const model = new OpenAI({ temperature: 0, modelName: 'gpt-3.5-turbo' })
-  const chain = loadQARefineChain(model)
-  const embeddings = new OpenAIEmbeddings()
-  const store = await MemoryVectorStore.fromDocuments(docs, embeddings)
+  const store = await MemoryVectorStore.fromDocuments(docs, createEmbeddings())
   const relevantDocs = await store.similaritySearch(question)
-  const res = await chain.call({
-    input_documents: relevantDocs,
-    question,
-  })
+  const context = relevantDocs
+    .map((doc) => `Date: ${doc.metadata.date}\n${doc.pageContent}`)
+    .join('\n\n')
 
-  return res.output_text
+  return qaPrompt
+    .pipe(createModel())
+    .pipe(new StringOutputParser())
+    .invoke({ context, question })
 }

@@ -7,15 +7,20 @@ const Creator = () => {
       <h1 className="text-4xl font-bold mb-2">
         Hi there, I&apos;m Brian Otieno
       </h1>
+      <a
+        href="https://oluoko.dev"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mb-4 text-yellow-400 underline"
+      >
+        oluoko.dev
+      </a>
       <div className="text-left  mx-auto mb-8">
         <ul className="list-none space-y-2 text-lg">
           <li>
             📫 How to reach me:{' '}
-            <a
-              href="mailto:brianotieno586@gmail.com"
-              className="text-yellow-400"
-            >
-              brianotieno586@gmail.com
+            <a href="mailto:support@oluoko.dev" className="text-yellow-400">
+              support@oluoko.dev
             </a>
           </li>
         </ul>
@@ -24,17 +29,14 @@ const Creator = () => {
       {/* Social Links */}
       <h3 className="text-2xl font-semibold mb-4">Connect with me:</h3>
       <div className="flex justify-center space-x-4 mb-8">
-        <Link href="https://x.com/oluoko_" target="_blank">
+        <Link href="https://x.com/oluok_o" target="_blank">
           <img
             src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/twitter.svg"
             alt="X"
             className="w-8 h-8"
           />
         </Link>
-        <Link
-          href="https://linkedin.com/in/brianoluoko"
-          target="_blank"
-        >
+        <Link href="https://linkedin.com/in/brianoluoko" target="_blank">
           <img
             src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/linked-in-alt.svg"
             alt="LinkedIn"
@@ -42,7 +44,7 @@ const Creator = () => {
           />
         </Link>
 
-        <Link href="https://instagram.com/oluoko_" target="_blank">
+        <Link href="https://instagram.com/oluok_o" target="_blank">
           <img
             src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/instagram.svg"
             alt="Instagram"
@@ -57,20 +59,14 @@ const Creator = () => {
             className="w-8 h-8"
           />
         </Link>
-        <Link
-          href="https://www.youtube.com/@brainwrestle"
-          target="_blank"
-        >
+        <Link href="https://www.youtube.com/@brainwrestle" target="_blank">
           <img
             src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/youtube.svg"
             alt="YouTube"
             className="w-8 h-8"
           />
         </Link>
-        <Link
-          href="https://www.facebook.com/oluokobrian"
-          target="_blank"
-        >
+        <Link href="https://www.facebook.com/ooluoko" target="_blank">
           <img
             src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/facebook.svg"
             alt="Facebook"

@@ -48,6 +48,10 @@ export const PATCH = async (request: Request, { params }) => {
     update: { ...analysis },
   })
 
+  revalidatePath('/')
+  revalidatePath('/journal')
+  revalidatePath('/journal/[id]')
+
   return NextResponse.json({ data: { ...updateEntry, analysis: updated } })
 }
 
@@ -55,7 +59,6 @@ export const DELETE = async (request: Request, { params }) => {
   const user = await getUserByClerkId()
 
   try {
-    // Verify that the user owns the entry before deleting
     const entry = await prisma.journalEntry.findUnique({
       where: {
         userId_id: {
@@ -68,7 +71,7 @@ export const DELETE = async (request: Request, { params }) => {
     if (!entry) {
       return NextResponse.json(
         { error: 'Entry not found or you do not have permission' },
-        { status: 404 }
+        { status: 404 },
       )
     }
 
@@ -78,12 +81,16 @@ export const DELETE = async (request: Request, { params }) => {
       },
     })
 
+    revalidatePath('/')
+    revalidatePath('/journal')
+    revalidatePath('/journal/[id]')
+
     return NextResponse.json({ message: 'Entry deleted successfully' })
   } catch (error) {
     console.error('Error deleting entry:', error)
     return NextResponse.json(
       { error: 'Failed to delete entry' },
-      { status: 500 }
+      { status: 500 },
     )
   }
 }

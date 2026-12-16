@@ -35,7 +35,7 @@ const Question = () => {
           onChange={onChange}
           value={value}
           type="text"
-          placeholder="Ask the AI(gpt-3.5-turbo) a question about your entries..."
+          placeholder={`Ask the AI(${process.env.AI_PROVIDER}) a question about your entries...`}
           className="border border-black/20 px-2 py-1 rounded-xl text-sm md:text-xl w-3/4 text-black"
         />
         <button
