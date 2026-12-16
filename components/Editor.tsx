@@ -2,7 +2,6 @@
 
 import { deleteEntry, updateEntry } from '@/utils/api'
 import { useState } from 'react'
-import { useAutosave } from 'react-autosave'
 import DeleteConfirmation from './DeleteConfirmation'
 import { redirect, useRouter } from 'next/navigation'
 import EditResponseBar from './EditResponseBar'
@@ -84,6 +83,18 @@ const Editor = ({ entry }) => {
     setValue(e.target.value)
   }
 
+  const handleSave = async () => {
+    setIsLoading(true)
+    try {
+      const data = await updateEntry(entry.id, { content: value })
+      setAnalysis(data.analysis)
+    } catch (error) {
+      console.error(error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   const truncate = (str, words) => {
     const truncatedWords = str.split(' ').slice(0, words).join(' ')
     return truncatedWords
@@ -99,16 +110,6 @@ const Editor = ({ entry }) => {
       setIsDeleting(false)
     }
   }
-
-  useAutosave({
-    data: { id: entry.id, content: value },
-    onSave: async ({ content }) => {
-      setIsLoading(true)
-      const data = await updateEntry(entry.id, { content })
-      setAnalysis(data.analysis)
-      setIsLoading(false)
-    },
-  })
 
   return (
     <>
@@ -140,9 +141,14 @@ const Editor = ({ entry }) => {
               >
                 Delete
               </div>
-              <div className="bg-green-400/50 rounded-lg p-1 text-sm">
-                {isLoading ? <div>Saving...</div> : <div>Saved</div>}
-              </div>
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={isLoading}
+                className="bg-green-400/50 hover:bg-green-400/70 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg p-1 text-sm cursor-pointer"
+              >
+                {isLoading ? 'Saving...' : 'Save'}
+              </button>
             </div>
           </div>
 
@@ -154,7 +160,7 @@ const Editor = ({ entry }) => {
               .join('')}
             \nWrite your entry here...`}
             value={value}
-            onChange={(e) => setValue(e.target.value)}
+            onChange={handleTyping}
             className="bg-slate-700/40 w-full h-screen md:h-[calc(100vh-100px)] p-2 rounded-lg outline-none text-lg"
           />
         </div>
