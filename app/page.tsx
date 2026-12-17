@@ -9,7 +9,6 @@ import ShinyButton from '@/components/ShinyButton'
 export default function Home() {
   const { isLoaded, userId } = useAuth()
   const router = useRouter()
-  const href = userId ? '/journal' : '/sign-up'
 
   useEffect(() => {
     if (isLoaded && userId) {
@@ -37,7 +36,7 @@ export default function Home() {
           life. All you have to do is be honest.
         </p>
         <div>
-          <Link href={href}>
+          <Link href="/sign-up">
             <div className="w-[150px] md:w-[250px] h-[50px] md:h-auto rounded-lg bg-slate-700/40">
               <ShinyButton text={'Get Started'} />
             </div>
