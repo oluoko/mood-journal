@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { UserButton } from '@clerk/nextjs'
-import { HomeIcon, BookOpenIcon, ClockIcon } from '@heroicons/react/24/outline'
+import { BookOpenIcon, ClockIcon } from '@heroicons/react/24/outline'
 import { EllipsisVertical, List } from 'lucide-react'
 import { ReactNode } from 'react'
 import smallLogo from '/public/Rlogo w.svg'
@@ -9,14 +9,12 @@ import largeLogo from '/public/Reflectify W Animinate Logo.svg'
 import Image from 'next/image'
 import Link from 'next/link'
 import CreatorImage from '@/components/CreatorImage'
-import CustomUserButton from '@/components/CustomUserButton'
 
 interface DashboardLayoutProps {
   children: ReactNode
 }
 
 const links = [
-  { href: '/', label: 'Home', icon: HomeIcon },
   { href: '/journal', label: 'Journal', icon: BookOpenIcon },
   { href: '/history', label: 'History', icon: ClockIcon },
   { href: '/creator', label: 'Creator', icon: CreatorImage },
