@@ -44,13 +44,11 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           isSidebarOpen ? 'w-[27%] md:w-[170px]' : 'w-[10%] md:w-[5%]'
         } transition-all duration-300 h-full border-r border-slate-400/30 overflow-hidden`}
       >
-        <Link href="/" className="w-11/12 p-4 text-center">
-          <Image
-            className="w-full h-auto p-2 md:p-4"
-            src={isSidebarOpen ? largeLogo : smallLogo}
-            alt="logo"
-          />
-        </Link>
+        <Image
+          className="w-full h-auto p-2 md:p-4"
+          src={isSidebarOpen ? largeLogo : smallLogo}
+          alt="logo"
+        />
 
         <ul>
           {links.map((link) => (
