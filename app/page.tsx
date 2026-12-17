@@ -1,12 +1,21 @@
 'use client'
 import { useAuth } from '@clerk/nextjs'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import ShinyButton from '@/components/ShinyButton'
 
 export default function Home() {
-  const { userId } = useAuth()
+  const { isLoaded, userId } = useAuth()
+  const router = useRouter()
   const href = userId ? '/journal' : '/sign-up'
+
+  useEffect(() => {
+    if (isLoaded && userId) {
+      router.replace('/journal')
+    }
+  }, [isLoaded, userId, router])
 
   return (
     <div className="w-screen h-screen bg-slate-950 text-slate-300 flex flex-col justify-center items-center gap-10 md:gap-15">
